@@ -1901,7 +1901,7 @@ html&gt;body{padding:0}&lt;/style&gt;
     &lt;p class=&quot;hi-eyebrow&quot;&gt;GIVING HELP. RECEIVING HELP.&lt;/p&gt;
     &lt;h1&gt;What’s your&lt;br class=&quot;hi-title-break&quot;&gt; helping instinct?&lt;/h1&gt;
     &lt;p class=&quot;hi-introduction&quot;&gt;Explore the way you support others, and what makes it easier to let support in.&lt;/p&gt;
-    &lt;p class=&quot;hi-meta&quot;&gt;19 questions &lt;span aria-hidden=&quot;true&quot;&gt;·&lt;/span&gt; Giving, receiving, and reflecting&lt;/p&gt;
+    &lt;p class=&quot;hi-meta&quot;&gt;&lt;span data-hi-question-count&gt;&lt;/span&gt; &lt;span aria-hidden=&quot;true&quot;&gt;·&lt;/span&gt; Giving, receiving, and reflecting&lt;/p&gt;
   &lt;/header&gt;
   &lt;p class=&quot;hi-sr-only&quot; aria-live=&quot;polite&quot; aria-atomic=&quot;true&quot; data-hi-announcement&gt;&lt;/p&gt;
   &lt;div class=&quot;hi-content&quot; data-hi-content&gt;&lt;/div&gt;
@@ -2035,12 +2035,6 @@ const HelpingInstinctActivity = (function(){
       option(&#x27;“I’d like to finish this part myself. Could I check back with you?”&#x27;,&#x27;space&#x27;),
       option(&#x27;“Are you sure? What else did you have planned?”&#x27;,&#x27;care&#x27;)
     ]},
-    {id:&#x27;g-booking&#x27;,domain:&#x27;giving&#x27;,scene:&#x27;Two members of your group booked the same equipment. Both thought they had reserved it.&#x27;,prompt:&#x27;Which contribution would you make first?&#x27;,options:[
-      option(&#x27;Compare the booking information with each person’s account.&#x27;,&#x27;explore&#x27;),
-      option(&#x27;Bring in the person who manages the equipment to help work it out.&#x27;,&#x27;connect&#x27;),
-      option(&#x27;Hear each person’s concern before discussing arrangements.&#x27;,&#x27;listen&#x27;),
-      option(&#x27;Offer to handle calls and rearrangements for today, with their agreement.&#x27;,&#x27;act&#x27;)
-    ]},
     {id:&#x27;r-skill&#x27;,domain:&#x27;receiving&#x27;,scene:&#x27;You are learning a new skill. Someone offers to show you how they do it.&#x27;,prompt:&#x27;What feels most comfortable?&#x27;,options:[
       option(&#x27;Watch a demonstration, then give it a go with them nearby.&#x27;,&#x27;shared&#x27;),
       option(&#x27;Try it once on your own before asking for a demonstration.&#x27;,&#x27;space&#x27;),
@@ -2050,8 +2044,7 @@ const HelpingInstinctActivity = (function(){
     {id:&#x27;g-limited&#x27;,domain:&#x27;giving&#x27;,scene:&#x27;A neighbor is having a difficult week. You have about twenty minutes free.&#x27;,prompt:&#x27;What are you most drawn to offer?&#x27;,options:[
       option(&#x27;Help finding someone who can offer more sustained support, if they want that.&#x27;,&#x27;connect&#x27;),
       option(&#x27;A small practical task you can finish in the time you have.&#x27;,&#x27;act&#x27;),
-      option(&#x27;A few uninterrupted minutes to hear how they are doing.&#x27;,&#x27;listen&#x27;),
-      option(&#x27;Time to work out which obstacle a small next step could address.&#x27;,&#x27;explore&#x27;)
+      option(&#x27;A few uninterrupted minutes to hear how they are doing.&#x27;,&#x27;listen&#x27;)
     ]},
     {id:&#x27;r-meal&#x27;,domain:&#x27;receiving&#x27;,scene:&#x27;A friend offers to bring dinner during a busy week.&#x27;,prompt:&#x27;What would you usually think or say first?&#x27;,options:[
       option(&#x27;“I’d like to keep cooking this week, but thank you for offering.”&#x27;,&#x27;space&#x27;),
@@ -2064,12 +2057,6 @@ const HelpingInstinctActivity = (function(){
       option(&#x27;Revisit the outcome they want and what is getting in the way.&#x27;,&#x27;explore&#x27;),
       option(&#x27;Ask whether a different person or resource might be a better fit.&#x27;,&#x27;connect&#x27;),
       option(&#x27;Make space for them to explain what did not fit.&#x27;,&#x27;listen&#x27;)
-    ]},
-    {id:&#x27;r-asking&#x27;,domain:&#x27;receiving&#x27;,scene:&#x27;A task is taking longer than expected. Someone you trust has said you can ask them for help.&#x27;,prompt:&#x27;What would you most likely do?&#x27;,options:[
-      option(&#x27;Identify a small, specific request before getting in touch.&#x27;,&#x27;specific&#x27;),
-      option(&#x27;Hesitate until you have a better sense of how busy they are.&#x27;,&#x27;care&#x27;),
-      option(&#x27;Try another approach independently, then check back if needed.&#x27;,&#x27;space&#x27;),
-      option(&#x27;Contact them and ask whether you can work on it together.&#x27;,&#x27;shared&#x27;)
     ]},
     {id:&#x27;g-project&#x27;,domain:&#x27;giving&#x27;,scene:&#x27;A group wants to make a recurring community project work better.&#x27;,prompt:&#x27;Which role appeals to you most?&#x27;,options:[
       option(&#x27;Listening to the people taking part and making sure their experiences are heard.&#x27;,&#x27;listen&#x27;),
@@ -2180,17 +2167,26 @@ const HelpingInstinctActivity = (function(){
       {title:&#x27;Share what worked.&#x27;,text:&#x27;Specific feedback gives both people a way to improve the arrangement next time.&#x27;,phrase:&#x27;“That helped because… Next time, could we…?”&#x27;}
     ]
   };
-  function fresh(){return {version:1,view:&#x27;quiz&#x27;,index:0,answers:Array(questions.length).fill(null),guideSide:&#x27;giving&#x27;,wickedIdea:&#x27;&#x27;,reflectionNotes:{}};}
+  function fresh(){return {version:2,view:&#x27;quiz&#x27;,index:0,answers:Array(questions.length).fill(null),guideSide:&#x27;giving&#x27;,wickedIdea:&#x27;&#x27;,reflectionNotes:{}};}
   function validAnswer(q,value){return q.kind===&#x27;written&#x27;?value===0:Number.isInteger(value)&amp;&amp;value&gt;=0&amp;&amp;value&lt;q.options.length;}
   function complete(state){return questions.every((q,i)=&gt;validAnswer(q,state.answers[i]));}
   function validate(raw){
     const state=fresh();
-    if(!raw||raw.version!==1)return state;
-    if(Array.isArray(raw.answers))state.answers=questions.map((q,i)=&gt;validAnswer(q,raw.answers[i])?raw.answers[i]:null);
-    state.index=Number.isInteger(raw.index)?Math.max(0,Math.min(questions.length-1,raw.index)):0;
+    if(!raw||(raw.version!==1&amp;&amp;raw.version!==state.version))return state;
+    let savedAnswers=Array.isArray(raw.answers)?raw.answers:[];
+    let savedIndex=Number.isInteger(raw.index)?raw.index:0;
+    if(raw.version===1){
+      // Older saves used the original order and included questions 3 and 8.
+      const removedIndices=[2,7];
+      const savedLength=savedAnswers.length;
+      savedAnswers=savedAnswers.filter((_,i)=&gt;!removedIndices.includes(i));
+      savedIndex-=removedIndices.filter(i=&gt;i&lt;savedIndex).length;
+      if([10,12].includes(savedLength)&amp;&amp;savedAnswers.every(Number.isInteger))savedIndex=savedAnswers.length;
+    }
+    state.answers=questions.map((q,i)=&gt;validAnswer(q,savedAnswers[i])?savedAnswers[i]:null);
+    state.index=Math.max(0,Math.min(questions.length-1,savedIndex));
     const firstMissing=state.answers.findIndex(v=&gt;v===null);
     if(firstMissing&gt;=0)state.index=Math.min(state.index,firstMissing);
-    if([10,12].includes(raw.answers?.length)&amp;&amp;state.answers.slice(0,raw.answers.length).every(value=&gt;value!==null))state.index=raw.answers.length;
     state.view=[&#x27;quiz&#x27;,&#x27;guide&#x27;,&#x27;results&#x27;].includes(raw.view)?raw.view:&#x27;quiz&#x27;;
     if(state.view===&#x27;results&#x27;&amp;&amp;!complete(state))state.view=&#x27;quiz&#x27;;
     state.guideSide=raw.guideSide===&#x27;receiving&#x27;?&#x27;receiving&#x27;:&#x27;giving&#x27;;
@@ -2200,15 +2196,17 @@ const HelpingInstinctActivity = (function(){
   }
   function analyze(state,domain){
     const counts=Object.fromEntries(Object.keys(profiles[domain]).map(key=&gt;[key,0]));
-    let answered=0;
+    let answered=0,total=0;
     questions.forEach((q,i)=&gt;{
+      if(q.domain!==domain)return;
+      total++;
       const answer=q.options[state.answers[i]];
-      if(q.domain===domain&amp;&amp;answer){counts[answer.pattern]++;answered++;}
+      if(answer){counts[answer.pattern]++;answered++;}
     });
     const ranked=Object.entries(counts).sort((a,b)=&gt;b[1]-a[1]);
     const maximum=ranked[0][1];
-    const selected=answered===5?ranked.filter(([,value])=&gt;value&gt;=2).map(([key])=&gt;key):[];
-    return {counts,answered,selected,maximum,varied:maximum&lt;=2};
+    const selected=answered===total?ranked.filter(([,value])=&gt;value&gt;=Math.min(2,maximum)).map(([key])=&gt;key):[];
+    return {counts,answered,total,selected,maximum,varied:maximum&lt;=2};
   }
   function join(parts){return parts.length&lt;2?(parts[0]||&#x27;&#x27;):parts.slice(0,-1).join(&#x27;, &#x27;)+(parts.length&gt;2?&#x27;, and &#x27;:&#x27; and &#x27;)+parts.at(-1);}
   function pairing(state){
@@ -2224,7 +2222,9 @@ const HelpingInstinctActivity = (function(){
       };
       if(pairs[key])return pairs[key];
     }
-    return &#x27;Your most repeated giving choices involved &#x27;+join(g.selected.map(key=&gt;profiles.giving[key].summary))+&#x27;. Your most repeated receiving choices emphasized &#x27;+join(r.selected.map(key=&gt;profiles.receiving[key].summary))+&#x27;. Where do those approaches fit together, and where do they differ?&#x27;;
+    const givingLabel=g.maximum===1?&#x27;Your giving choices&#x27;:&#x27;Your most repeated giving choices&#x27;;
+    const receivingLabel=r.maximum===1?&#x27;Your receiving choices&#x27;:&#x27;Your most repeated receiving choices&#x27;;
+    return givingLabel+&#x27; involved &#x27;+join(g.selected.map(key=&gt;profiles.giving[key].summary))+&#x27;. &#x27;+receivingLabel+&#x27; emphasized &#x27;+join(r.selected.map(key=&gt;profiles.receiving[key].summary))+&#x27;. Where do those approaches fit together, and where do they differ?&#x27;;
   }
   return {questions,profiles,guide,fresh,complete,validate,analyze,pairing,join};
 })();
@@ -2238,7 +2238,13 @@ const HelpingInstinctActivity = (function(){
   const announcement=root.querySelector(&#x27;[data-hi-announcement]&#x27;);
   const quizTab=root.querySelector(&#x27;[data-hi-view=&quot;quiz&quot;]&#x27;);
   const guideTab=root.querySelector(&#x27;[data-hi-view=&quot;guide&quot;]&#x27;);
+  const plannedHelpIndex=Q.questions.findIndex(q=&gt;q.id===&#x27;reflection-planned-help&#x27;);
+  const wickedProblemIndex=Q.questions.findIndex(q=&gt;q.id===&#x27;reflection-wicked-problem&#x27;);
+  const additionalReflections=Q.questions.map((question,index)=&gt;({question,index})).filter(({question})=&gt;question.shortTitle);
+  root.querySelector(&#x27;[data-hi-question-count]&#x27;).textContent=Q.questions.length+&#x27; questions&#x27;;
   let state=Q.validate(window.openai?.widgetState?.privateContent?.helpingQuiz);
+
+  function answerAt(index){return Q.questions[index].options[state.answers[index]];}
 
   function el(tag,text,className){const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(className)node.className=className;return node;}
   function button(text,action,primary=false){
@@ -2253,10 +2259,10 @@ const HelpingInstinctActivity = (function(){
     if(finished){
       summary.giving=Q.analyze(state,&#x27;giving&#x27;).selected.map(key=&gt;Q.profiles.giving[key].name);
       summary.receiving=Q.analyze(state,&#x27;receiving&#x27;).selected.map(key=&gt;Q.profiles.receiving[key].name);
-      summary.plannedHelpFeeling=Q.questions[10].options[state.answers[10]].text;
-      summary.wickedProblemFeeling=Q.questions[11].options[state.answers[11]].feeling;
+      summary.plannedHelpFeeling=answerAt(plannedHelpIndex).text;
+      summary.wickedProblemFeeling=answerAt(wickedProblemIndex).feeling;
       summary.wickedProblemIdea=state.wickedIdea.slice(0,200);
-      summary.additionalReflections=Q.questions.slice(12).map((q,index)=&gt;({topic:q.shortTitle,response:q.kind===&#x27;written&#x27;?null:q.options[state.answers[index+12]].text,noteProvided:Boolean(state.reflectionNotes[q.id]?.trim())}));
+      summary.additionalReflections=additionalReflections.map(({question:q,index})=&gt;({topic:q.shortTitle,response:q.kind===&#x27;written&#x27;?null:answerAt(index).text,noteProvided:Boolean(state.reflectionNotes[q.id]?.trim())}));
     }
     window.openai?.setWidgetState?.({modelContent:summary,privateContent:{helpingQuiz:state}})?.catch(()=&gt;{});
   }
@@ -2354,10 +2360,12 @@ const HelpingInstinctActivity = (function(){
     const result=Q.analyze(state,domain),names=Q.profiles[domain];
     const section=el(&#x27;section&#x27;,undefined,&#x27;hi-result&#x27;);
     const title=el(&#x27;div&#x27;,undefined,&#x27;hi-result-title&#x27;);
-    title.append(el(&#x27;p&#x27;,domain===&#x27;giving&#x27;?&#x27;WHEN YOU OFFERED HELP&#x27;:&#x27;WHEN YOU RECEIVED HELP&#x27;,&#x27;hi-small hi-muted&#x27;),el(&#x27;h2&#x27;,result.selected.map(key=&gt;names[key].name).join(&#x27; + &#x27;)));
-    const evidence=result.selected.map(key=&gt;names[key].name+&#x27;: &#x27;+result.counts[key]+&#x27; of 5 choices&#x27;).join(&#x27;; &#x27;);
+    const mixed=result.maximum===1;
+    const profileTitle=mixed?&#x27;A mix of approaches&#x27;:result.selected.map(key=&gt;names[key].name).join(&#x27; + &#x27;);
+    title.append(el(&#x27;p&#x27;,domain===&#x27;giving&#x27;?&#x27;WHEN YOU OFFERED HELP&#x27;:&#x27;WHEN YOU RECEIVED HELP&#x27;,&#x27;hi-small hi-muted&#x27;),el(&#x27;h2&#x27;,profileTitle));
+    const evidence=mixed?&#x27;You chose a different approach in each situation.&#x27;:result.selected.map(key=&gt;names[key].name+&#x27; appeared in &#x27;+result.counts[key]+&#x27; of &#x27;+result.total+&#x27; choices.&#x27;).join(&#x27; &#x27;);
     section.append(title,el(&#x27;p&#x27;,evidence,&#x27;hi-small hi-muted&#x27;));
-    if(result.varied)section.append(el(&#x27;p&#x27;,&#x27;Several approaches appeared in your answers. These showed up most often.&#x27;,&#x27;hi-small hi-muted&#x27;));
+    if(result.varied&amp;&amp;!mixed)section.append(el(&#x27;p&#x27;,&#x27;Several approaches appeared in your answers. These showed up most often.&#x27;,&#x27;hi-small hi-muted&#x27;));
     const strength=el(&#x27;div&#x27;,undefined,&#x27;hi-tip&#x27;);strength.append(el(&#x27;h3&#x27;,&#x27;What you bring&#x27;),el(&#x27;p&#x27;,result.selected.map(key=&gt;names[key].strength).join(&#x27; &#x27;)));section.append(strength);
     const watch=el(&#x27;div&#x27;,undefined,&#x27;hi-tip&#x27;);watch.append(el(&#x27;h3&#x27;,&#x27;Something to notice&#x27;),el(&#x27;p&#x27;,result.selected.map(key=&gt;names[key].watch).join(&#x27; &#x27;)));section.append(watch);
     const phrases=el(&#x27;div&#x27;,undefined,&#x27;hi-phrases&#x27;);phrases.append(el(&#x27;h3&#x27;,result.selected.length&gt;1?&#x27;Phrases to try&#x27;:&#x27;A phrase to try&#x27;));
@@ -2367,9 +2375,9 @@ const HelpingInstinctActivity = (function(){
   function method(){
     const details=el(&#x27;details&#x27;,undefined,&#x27;hi-details&#x27;);details.append(el(&#x27;summary&#x27;,&#x27;How this reflection was formed&#x27;,&#x27;cursor-interaction&#x27;));
     const copy=el(&#x27;div&#x27;,undefined,&#x27;hi-details-copy&#x27;);
-    copy.append(el(&#x27;p&#x27;,&#x27;Each of the first ten responses adds one count to a giving or receiving pattern. The two sets of five answers are considered separately. Patterns appearing at least twice are shown, so blends and ties stay visible.&#x27;),el(&#x27;p&#x27;,&#x27;The additional reflection questions are shown separately and do not change those pattern counts. Written responses are saved as your own ideas, without an automatic grade.&#x27;),el(&#x27;p&#x27;,&#x27;The pattern names were created for this activity. Your results describe these scenario choices and can change with the situation, the relationship, and the support available.&#x27;));
+    copy.append(el(&#x27;p&#x27;,&#x27;Each scenario adds one count to a giving or receiving pattern. We count giving and receiving choices separately. The results show patterns you chose at least twice. If you chose a different approach each time, the results show that mix.&#x27;),el(&#x27;p&#x27;,&#x27;The reflection questions give you space to think through your choices. You can revisit your written responses alongside your results.&#x27;),el(&#x27;p&#x27;,&#x27;The pattern names were created for this activity. Your results describe these scenario choices and can change with the situation, the relationship, and the support available.&#x27;));
     for(const domain of [&#x27;giving&#x27;,&#x27;receiving&#x27;]){
-      copy.append(el(&#x27;h3&#x27;,domain===&#x27;giving&#x27;?&#x27;Your five giving choices&#x27;:&#x27;Your five receiving choices&#x27;));
+      copy.append(el(&#x27;h3&#x27;,domain===&#x27;giving&#x27;?&#x27;Your giving choices&#x27;:&#x27;Your receiving choices&#x27;));
       const list=el(&#x27;ul&#x27;,undefined,&#x27;hi-tallies&#x27;);
       const analysis=Q.analyze(state,domain);
       for(const [key,count]of Object.entries(analysis.counts))list.append(el(&#x27;li&#x27;,Q.profiles[domain][key].name+&#x27;: &#x27;+count));
@@ -2378,7 +2386,7 @@ const HelpingInstinctActivity = (function(){
     details.append(copy);return details;
   }
   function results(){
-    const intro=el(&#x27;div&#x27;,undefined,&#x27;hi-question&#x27;);intro.append(el(&#x27;p&#x27;,&#x27;YOUR REFLECTION&#x27;,&#x27;hi-eyebrow&#x27;),el(&#x27;h2&#x27;,&#x27;Your helping patterns&#x27;),el(&#x27;p&#x27;,&#x27;Your first ten responses shape these giving and receiving patterns. Your additional reflections follow below. Notice what fits, what surprises you, and what depends on the situation.&#x27;));
+    const intro=el(&#x27;div&#x27;,undefined,&#x27;hi-question&#x27;);intro.append(el(&#x27;p&#x27;,&#x27;YOUR REFLECTION&#x27;,&#x27;hi-eyebrow&#x27;),el(&#x27;h2&#x27;,&#x27;Your helping patterns&#x27;),el(&#x27;p&#x27;,&#x27;Your scenario responses shape these giving and receiving patterns. Notice what fits, what surprises you, and what depends on the situation.&#x27;));
     const review=button(&#x27;Review my answers&#x27;,()=&gt;{state.index=0;navigate(&#x27;quiz&#x27;,focusQuestion);announce(&#x27;Review your answers, starting with question 1.&#x27;);});
     const overview=el(&#x27;div&#x27;,undefined,&#x27;hi-results&#x27;);overview.append(profile(&#x27;giving&#x27;),profile(&#x27;receiving&#x27;));
     const together=el(&#x27;section&#x27;,undefined,&#x27;hi-stack hi-pairing&#x27;);together.append(el(&#x27;h2&#x27;,&#x27;The two sides, together&#x27;),el(&#x27;p&#x27;,Q.pairing(state)));
@@ -2388,9 +2396,9 @@ const HelpingInstinctActivity = (function(){
   function deeperReflections(){
     const section=el(&#x27;section&#x27;,undefined,&#x27;hi-deeper&#x27;);section.append(el(&#x27;p&#x27;,&#x27;A CLOSER LOOK&#x27;,&#x27;hi-eyebrow&#x27;),el(&#x27;h2&#x27;,&#x27;Beyond your helping pattern&#x27;));
     const planned=el(&#x27;div&#x27;,undefined,&#x27;hi-reflection-part&#x27;);
-    planned.append(el(&#x27;h3&#x27;,&#x27;A planned contribution and the next request&#x27;),el(&#x27;p&#x27;,&#x27;Your response: &#x27;+Q.questions[10].options[state.answers[10]].text),el(&#x27;p&#x27;,&#x27;A planned contribution can influence how another request feels. Consider what you can realistically offer in this situation, alongside the commitments you already have.&#x27;));
+    planned.append(el(&#x27;h3&#x27;,&#x27;A planned contribution and the next request&#x27;),el(&#x27;p&#x27;,&#x27;Your response: &#x27;+answerAt(plannedHelpIndex).text),el(&#x27;p&#x27;,&#x27;A planned contribution can influence how another request feels. Consider what you can realistically offer in this situation, alongside the commitments you already have.&#x27;));
     const wicked=el(&#x27;div&#x27;,undefined,&#x27;hi-reflection-part&#x27;);
-    wicked.append(el(&#x27;h3&#x27;,&#x27;Facing a wicked problem&#x27;),el(&#x27;p&#x27;,&#x27;Your first reaction: &#x27;+Q.questions[11].options[state.answers[11]].text));
+    wicked.append(el(&#x27;h3&#x27;,&#x27;Facing a wicked problem&#x27;),el(&#x27;p&#x27;,&#x27;Your first reaction: &#x27;+answerAt(wickedProblemIndex).text));
     if(state.wickedIdea.trim()){
       wicked.append(el(&#x27;h3&#x27;,&#x27;Your starting idea&#x27;));
       const idea=el(&#x27;p&#x27;,state.wickedIdea,&#x27;hi-idea-text hi-phrase&#x27;);wicked.append(idea);
@@ -2400,9 +2408,9 @@ const HelpingInstinctActivity = (function(){
     for(const text of [&#x27;Whose experience would you want to hear before acting?&#x27;,&#x27;What small step could you test, and what would tell you whether it helped?&#x27;,&#x27;What might make things harder for someone else?&#x27;])questions.append(el(&#x27;li&#x27;,text));
     wicked.append(questions);
     const more=el(&#x27;div&#x27;,undefined,&#x27;hi-stack&#x27;);more.append(el(&#x27;h3&#x27;,&#x27;Your other reflections&#x27;));
-    Q.questions.slice(12).forEach((q,index)=&gt;{
+    additionalReflections.forEach(({question:q,index})=&gt;{
       const details=el(&#x27;details&#x27;,undefined,&#x27;hi-details&#x27;);
-      const answer=q.kind===&#x27;written&#x27;?&#x27;&#x27;:q.options[state.answers[index+12]].text;
+      const answer=q.kind===&#x27;written&#x27;?&#x27;&#x27;:answerAt(index).text;
       details.append(el(&#x27;summary&#x27;,q.shortTitle+(answer?&#x27;: &#x27;+answer:&#x27;&#x27;),&#x27;cursor-interaction&#x27;));
       const copy=el(&#x27;div&#x27;,undefined,&#x27;hi-details-copy&#x27;);copy.append(el(&#x27;p&#x27;,q.scene));
       if(answer)copy.append(el(&#x27;p&#x27;,&#x27;Your response: &#x27;+answer));
@@ -2410,10 +2418,10 @@ const HelpingInstinctActivity = (function(){
       if(note?.trim())copy.append(el(&#x27;h3&#x27;,&#x27;Your note&#x27;),el(&#x27;p&#x27;,note,&#x27;hi-idea-text hi-phrase&#x27;));
       else if(q.kind===&#x27;written&#x27;)copy.append(el(&#x27;p&#x27;,&#x27;You can return to add a written reflection whenever you would like.&#x27;,&#x27;hi-small hi-muted&#x27;));
       copy.append(el(&#x27;h3&#x27;,&#x27;Something to consider&#x27;),el(&#x27;p&#x27;,q.followUp));
-      const review=button(&#x27;Review this question&#x27;,()=&gt;{state.index=index+12;navigate(&#x27;quiz&#x27;,focusQuestion);announce(&#x27;Question &#x27;+(state.index+1)+&#x27; of &#x27;+Q.questions.length+&#x27;.&#x27;);});copy.append(review);
+      const review=button(&#x27;Review this question&#x27;,()=&gt;{state.index=index;navigate(&#x27;quiz&#x27;,focusQuestion);announce(&#x27;Question &#x27;+(state.index+1)+&#x27; of &#x27;+Q.questions.length+&#x27;.&#x27;);});copy.append(review);
       details.append(copy);more.append(details);
     });
-    const revisit=button(&#x27;Review reflection questions&#x27;,()=&gt;{state.index=10;navigate(&#x27;quiz&#x27;,focusQuestion);announce(&#x27;Question 11 of &#x27;+Q.questions.length+&#x27;.&#x27;);});
+    const revisit=button(&#x27;Review reflection questions&#x27;,()=&gt;{state.index=plannedHelpIndex;navigate(&#x27;quiz&#x27;,focusQuestion);announce(&#x27;Question &#x27;+(state.index+1)+&#x27; of &#x27;+Q.questions.length+&#x27;.&#x27;);});
     section.append(planned,wicked,more,revisit);return section;
   }
   function courseConnections(){
