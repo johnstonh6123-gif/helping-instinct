@@ -2234,6 +2234,8 @@ const HelpingInstinctActivity = (function(){
   &#x27;use strict&#x27;;
   const Q=HelpingInstinctActivity;
   const root=document.getElementById(&#x27;helping-instinct-activity&#x27;);
+  // The shared quiz starts fresh on each page load.
+  const standalone=document.documentElement.hasAttribute(&#x27;data-visualize-standalone&#x27;);
   const content=root.querySelector(&#x27;[data-hi-content]&#x27;);
   const announcement=root.querySelector(&#x27;[data-hi-announcement]&#x27;);
   const quizTab=root.querySelector(&#x27;[data-hi-view=&quot;quiz&quot;]&#x27;);
@@ -2242,7 +2244,7 @@ const HelpingInstinctActivity = (function(){
   const wickedProblemIndex=Q.questions.findIndex(q=&gt;q.id===&#x27;reflection-wicked-problem&#x27;);
   const additionalReflections=Q.questions.map((question,index)=&gt;({question,index})).filter(({question})=&gt;question.shortTitle);
   root.querySelector(&#x27;[data-hi-question-count]&#x27;).textContent=Q.questions.length+&#x27; questions&#x27;;
-  let state=Q.validate(window.openai?.widgetState?.privateContent?.helpingQuiz);
+  let state=standalone?Q.fresh():Q.validate(window.openai?.widgetState?.privateContent?.helpingQuiz);
 
   function answerAt(index){return Q.questions[index].options[state.answers[index]];}
 
@@ -2254,6 +2256,7 @@ const HelpingInstinctActivity = (function(){
   }
   function announce(text){announcement.textContent=text;}
   function persist(){
+    if(standalone)return;
     const finished=Q.complete(state);
     const summary={activity:&#x27;What’s your helping instinct?&#x27;,answered:state.answers.filter(v=&gt;v!==null).length,complete:finished};
     if(finished){
@@ -2460,6 +2463,7 @@ const HelpingInstinctActivity = (function(){
   quizTab.addEventListener(&#x27;click&#x27;,()=&gt;navigate(Q.complete(state)?&#x27;results&#x27;:&#x27;quiz&#x27;,()=&gt;quizTab.focus({preventScroll:true})));
   guideTab.addEventListener(&#x27;click&#x27;,()=&gt;navigate(&#x27;guide&#x27;,()=&gt;guideTab.focus({preventScroll:true})));
   window.addEventListener(&#x27;openai:set_globals&#x27;,event=&gt;{
+    if(standalone)return;
     const globals=event.detail?.globals;
     if(!globals||!Object.hasOwn(globals,&#x27;widgetState&#x27;))return;
     const incoming=Q.validate(globals.widgetState?.privateContent?.helpingQuiz);
