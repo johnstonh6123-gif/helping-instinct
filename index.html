@@ -2396,12 +2396,6 @@ const HelpingInstinctActivity = (function(){
     const revisit=button(&#x27;Review reflection questions&#x27;,()=&gt;{state.index=plannedHelpIndex;navigate(&#x27;quiz&#x27;,focusQuestion);announce(&#x27;Question &#x27;+(state.index+1)+&#x27; of &#x27;+Q.questions.length+&#x27;.&#x27;);});
     section.append(planned,wicked,more,revisit);return section;
   }
-  function courseConnections(){
-    const details=el(&#x27;details&#x27;,undefined,&#x27;hi-details&#x27;);details.append(el(&#x27;summary&#x27;,&#x27;Connections to the class slides&#x27;,&#x27;cursor-interaction&#x27;));
-    const copy=el(&#x27;div&#x27;,undefined,&#x27;hi-details-copy&#x27;);
-    copy.append(el(&#x27;p&#x27;,&#x27;Mastering Problems, slides 25 and 32: local knowledge and letting the person receiving help guide you.&#x27;),el(&#x27;p&#x27;,&#x27;Making It Stick, slides 4, 11, and 12: autonomy, expectations of repayment, strengths, and sharing responsibilities.&#x27;),el(&#x27;p&#x27;,&#x27;Caring for Others, slides 3, 9–10, 15, and 20: anonymous giving, empathic bias, motives for helping, and considering your own needs.&#x27;),el(&#x27;p&#x27;,&#x27;Impact, slides 6, 20–25, 29, and 34: wicked problems, considering alternatives, taking manageable steps, checking outcomes, and adjusting.&#x27;),el(&#x27;p&#x27;,&#x27;Dishonesty, slides 8–10, 12, and 19: moral licensing, honesty, and transparency. The slides also note replication concerns in moral-licensing research.&#x27;),el(&#x27;p&#x27;,&#x27;Enmity, slides 18 and 22: compassion and giving people the benefit of the doubt.&#x27;),el(&#x27;p&#x27;,&#x27;Calling, slides 18–19: connecting interests, skills, and usefulness.&#x27;));
-    details.append(copy);return details;
-  }
   function guide(){
     const intro=el(&#x27;div&#x27;,undefined,&#x27;hi-question&#x27;);intro.append(el(&#x27;p&#x27;,&#x27;THE EVERYDAY GUIDE&#x27;,&#x27;hi-eyebrow&#x27;),el(&#x27;h2&#x27;,state.guideSide===&#x27;giving&#x27;?&#x27;Before you offer help&#x27;:&#x27;When help comes to you&#x27;),el(&#x27;p&#x27;,&#x27;A few questions and phrases to carry into everyday encounters.&#x27;));
     const switcher=el(&#x27;div&#x27;,undefined,&#x27;hi-row&#x27;);switcher.setAttribute(&#x27;role&#x27;,&#x27;group&#x27;);switcher.setAttribute(&#x27;aria-label&#x27;,&#x27;Guide perspective&#x27;);
@@ -2420,7 +2414,6 @@ const HelpingInstinctActivity = (function(){
       analysis.selected.forEach(key=&gt;addPhrase(personal,Q.profiles[state.guideSide][key].phrase));
       content.append(el(&#x27;hr&#x27;),personal);
     }
-    content.append(courseConnections());
   }
   function render(){
     content.replaceChildren();
