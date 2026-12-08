@@ -102,7 +102,7 @@
   --red: light-dark(rgb(224 46 42), rgb(255 103 100));
   --purple: light-dark(rgb(146 79 247), rgb(173 123 249));
   --yellow: light-dark(rgb(255 195 0), rgb(255 210 64));
-  --viz-series-1: light-dark(rgb(51 156 255), rgb(131 195 255));
+  --viz-series-1: var(--primary);
   --viz-series-2: light-dark(rgb(243 136 59), rgb(245 154 86));
   --viz-series-3: light-dark(rgb(93 201 119), rgb(116 213 139));
   --viz-series-4: light-dark(rgb(235 119 177), rgb(240 143 192));
@@ -1677,66 +1677,20 @@ html&gt;body{padding:0}&lt;/style&gt;
       postToHost(&quot;widget-state-write&quot;, { id, state: serializedState });
     });
   };
-  const bindingElement = document.getElementById(&quot;codex-visualization-bindings&quot;);
   const mockElement = document.getElementById(&quot;codex-connector-mocks&quot;);
-  const fileElement = document.getElementById(&quot;codex-preview-files&quot;);
   const connectorGlobals = {};
-  if (bindingElement != null || mockElement != null || fileElement != null) {
-    const bindings = parse(bindingElement?.textContent ?? &quot;{}&quot;);
-    bindingElement?.remove();
-    const values = new Map();
-    for (const [name, binding] of Object.entries(bindings)) {
-      if (binding.type === &quot;json&quot;) values.set(name, structuredClone(binding.value));
-    }
-    const pending = [bindings];
-    while (pending.length) {
-      const object = pending.pop();
-      Object.freeze(object);
-      for (const child of Object.values(object)) {
-        if (child !== null &amp;&amp; typeof child === &quot;object&quot;) pending.push(child);
-      }
-    }
-    const updates = [];
-    if (mockElement != null) {
-      const mocks = Object.entries(parse(mockElement.textContent));
-      mockElement.remove();
-      for (const [name, value] of mocks) {
-        values.set(name, value);
-        updates.push({ name, revision: 1, state: &quot;ready&quot;, value: { type: &quot;json&quot;, value } });
-      }
-    }
-    if (fileElement != null) {
-      const files = parse(fileElement.textContent);
-      fileElement.remove();
-      const blobs = new Map();
-      const urls = [];
-      for (const [name, binding] of Object.entries(bindings)) {
-        if (binding.type !== &quot;file&quot; || !hasOwn(files, binding.path)) continue;
-        const file = files[binding.path];
-        let blob = blobs.get(binding.path);
-        if (blob == null) {
-          const bytes = Uint8Array.fromBase64?.(file.base64) ??
-            Uint8Array.from(atob(file.base64), (char) =&gt; char.charCodeAt(0));
-          blob = new Blob([bytes], { type: file.mimeType });
-          blobs.set(binding.path, blob);
-        }
-        const url = URL.createObjectURL(blob);
-        urls.push(url);
-        values.set(name, { name: file.name, blob, url });
-        updates.push({ name, revision: 1, state: &quot;ready&quot;, value: { type: &quot;file&quot;, ...file } });
-      }
-      globalThis.addEventListener(&quot;pagehide&quot;, (event) =&gt; {
-        // A persisted pagehide can restore this same document and its subscriptions.
-        if (event.persisted) return;
-        for (const url of urls) URL.revokeObjectURL(url);
-        urls.length = 0;
-      });
-    }
-    if (mockElement != null || fileElement != null) connectorGlobals.visualizationData = { updates };
+  if (mockElement != null) {
+    const values = new Map(Object.entries(parse(mockElement.textContent)));
+    mockElement.remove();
+    connectorGlobals.visualizationData = {
+      updates: Array.from(values, ([name, value]) =&gt; ({
+        name,
+        revision: 1,
+        state: &quot;ready&quot;,
+        value: { type: &quot;json&quot;, value },
+      })),
+    };
     connectorGlobals.visualization = {
-      get bindings() {
-        return bindings;
-      },
       /** @param {string} name @param {(value: unknown) =&gt; void} callback */
       onData(name, callback) {
         if (typeof callback !== &quot;function&quot;) {
@@ -1748,7 +1702,7 @@ html&gt;body{padding:0}&lt;/style&gt;
           // oxlint-disable-next-line no-console -- Keep authored callback failures local.
           console.error(&quot;Live visualization data callback failed&quot;, error);
         }
-        // A static preview delivers the current value once per subscription.
+        // A static preview delivers the current fixture once per subscription.
         return () =&gt; {};
       },
     };
@@ -1994,7 +1948,12 @@ html&gt;body{padding:0}&lt;/style&gt;
   #helping-instinct-activity .hi-scale{display:grid;gap:17px;padding:10px 0 4px;min-width:0}
   #helping-instinct-activity .hi-scale-current{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px}
   #helping-instinct-activity .hi-scale-value{color:var(--hi-green);font:400 24px/1.3 Georgia,&quot;Times New Roman&quot;,serif}
-  #helping-instinct-activity .hi-range{display:block;width:100%;min-width:0;min-height:44px;margin:0;padding:0;accent-color:var(--hi-green)}
+  #helping-instinct-activity .hi-range{appearance:none;display:block;width:100%;min-width:0;min-height:44px;margin:0;padding:0;background:transparent;touch-action:pan-y;--hi-thumb-opacity:1}
+  #helping-instinct-activity .hi-range[data-unanswered]{--hi-thumb-opacity:0}
+  #helping-instinct-activity .hi-range::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--hi-muted)}
+  #helping-instinct-activity .hi-range::-moz-range-track{height:4px;border-radius:2px;background:var(--hi-muted)}
+  #helping-instinct-activity .hi-range::-webkit-slider-thumb{appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:var(--hi-green);opacity:var(--hi-thumb-opacity)}
+  #helping-instinct-activity .hi-range::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--hi-green);opacity:var(--hi-thumb-opacity)}
   #helping-instinct-activity .hi-range:focus-visible,#helping-instinct-activity .hi-idea:focus-visible{outline:2px solid var(--hi-focus);outline-offset:4px}
   #helping-instinct-activity .hi-scale-labels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;font-size:12px;text-align:center;line-height:1.5;color:var(--hi-muted)}
   #helping-instinct-activity .hi-scale-labels&gt;span{display:grid;gap:3px}
@@ -2236,6 +2195,8 @@ const HelpingInstinctActivity = (function(){
   const root=document.getElementById(&#x27;helping-instinct-activity&#x27;);
   // The shared quiz starts fresh on each page load.
   const standalone=document.documentElement.hasAttribute(&#x27;data-visualize-standalone&#x27;);
+  // Give each attempt its own field names so browser form history cannot match an older attempt.
+  const answerPrefix=&#x27;hi-answer-&#x27;+crypto.getRandomValues(new Uint32Array(2)).join(&#x27;-&#x27;)+&#x27;-&#x27;;
   const content=root.querySelector(&#x27;[data-hi-content]&#x27;);
   const announcement=root.querySelector(&#x27;[data-hi-announcement]&#x27;);
   const quizTab=root.querySelector(&#x27;[data-hi-view=&quot;quiz&quot;]&#x27;);
@@ -2249,6 +2210,12 @@ const HelpingInstinctActivity = (function(){
   function answerAt(index){return Q.questions[index].options[state.answers[index]];}
 
   function el(tag,text,className){const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(className)node.className=className;return node;}
+  function answerField(tag,questionId,className){
+    const field=el(tag,undefined,className);
+    field.name=answerPrefix+questionId;
+    field.setAttribute(&#x27;autocomplete&#x27;,&#x27;off&#x27;);
+    return field;
+  }
   function button(text,action,primary=false){
     const b=el(&#x27;button&#x27;,text,&#x27;hi-button cursor-interaction&#x27;+(primary?&#x27; hi-primary&#x27;:&#x27;&#x27;));b.type=&#x27;button&#x27;;b.setAttribute(&#x27;aria-label&#x27;,text);
     if(primary){const arrow=el(&#x27;span&#x27;,&#x27;→&#x27;,&#x27;hi-button-arrow&#x27;);arrow.setAttribute(&#x27;aria-hidden&#x27;,&#x27;true&#x27;);b.append(arrow);}
@@ -2297,7 +2264,7 @@ const HelpingInstinctActivity = (function(){
       options.append(frequency(q,next));
     }else q.options.forEach((answer,index)=&gt;{
       const label=el(&#x27;label&#x27;,undefined,&#x27;hi-answer cursor-interaction&#x27;);
-      const radio=el(&#x27;input&#x27;,undefined,&#x27;hi-radio&#x27;);radio.type=&#x27;radio&#x27;;radio.name=&#x27;hi-answer-&#x27;+q.id;radio.value=String(index);radio.checked=state.answers[state.index]===index;
+      const radio=answerField(&#x27;input&#x27;,q.id,&#x27;hi-radio&#x27;);radio.type=&#x27;radio&#x27;;radio.value=String(index);radio.checked=state.answers[state.index]===index;
       radio.addEventListener(&#x27;change&#x27;,()=&gt;{if(!radio.checked)return;state.answers[state.index]=index;next.disabled=false;persist();});
       const letter=el(&#x27;span&#x27;,String.fromCharCode(65+index),&#x27;hi-answer-letter&#x27;);letter.setAttribute(&#x27;aria-hidden&#x27;,&#x27;true&#x27;);
       const check=el(&#x27;span&#x27;,&#x27;✓&#x27;,&#x27;hi-answer-check&#x27;);check.setAttribute(&#x27;aria-hidden&#x27;,&#x27;true&#x27;);
@@ -2320,10 +2287,11 @@ const HelpingInstinctActivity = (function(){
     const top=el(&#x27;div&#x27;,undefined,&#x27;hi-scale-current&#x27;);
     const label=el(&#x27;label&#x27;,q.inputLabel||&#x27;How often?&#x27;,&#x27;hi-small hi-muted&#x27;);label.htmlFor=&#x27;hi-frequency&#x27;;
     const output=el(&#x27;output&#x27;,undefined,&#x27;hi-scale-value&#x27;);output.id=&#x27;hi-frequency-value&#x27;;output.setAttribute(&#x27;for&#x27;,&#x27;hi-frequency&#x27;);output.setAttribute(&#x27;aria-live&#x27;,&#x27;polite&#x27;);
-    const input=el(&#x27;input&#x27;,undefined,&#x27;hi-range cursor-interaction&#x27;);input.type=&#x27;range&#x27;;input.id=&#x27;hi-frequency&#x27;;input.min=&#x27;1&#x27;;input.max=&#x27;5&#x27;;input.step=&#x27;1&#x27;;input.value=String((state.answers[state.index]??2)+1);
+    const input=answerField(&#x27;input&#x27;,q.id,&#x27;hi-range cursor-interaction&#x27;);input.type=&#x27;range&#x27;;input.id=&#x27;hi-frequency&#x27;;input.min=&#x27;1&#x27;;input.max=&#x27;5&#x27;;input.step=&#x27;1&#x27;;input.value=String((state.answers[state.index]??2)+1);
     input.setAttribute(&#x27;aria-labelledby&#x27;,&#x27;hi-scene&#x27;);input.setAttribute(&#x27;aria-describedby&#x27;,&#x27;hi-question-title hi-answer-instruction&#x27;);
     function describe(){
       const answer=state.answers[state.index];
+      input.toggleAttribute(&#x27;data-unanswered&#x27;,answer===null);
       output.textContent=answer===null?&#x27;Choose a &#x27;+(q.scaleTerm||&#x27;frequency&#x27;):String(answer+1)+&#x27; · &#x27;+q.options[answer].text;
       input.setAttribute(&#x27;aria-valuetext&#x27;,answer===null?&#x27;No response selected&#x27;:q.options[answer].text);
     }
@@ -2333,7 +2301,8 @@ const HelpingInstinctActivity = (function(){
       const changed=state.answers[state.index]!==value;
       state.answers[state.index]=value;next.disabled=false;describe();if(changed)persist();
     }
-    input.addEventListener(&#x27;input&#x27;,select);input.addEventListener(&#x27;change&#x27;,select);input.addEventListener(&#x27;pointerup&#x27;,select);
+    input.addEventListener(&#x27;input&#x27;,select);input.addEventListener(&#x27;change&#x27;,select);input.addEventListener(&#x27;click&#x27;,select);
+    input.addEventListener(&#x27;keydown&#x27;,event=&gt;{if(event.key===&#x27; &#x27;||event.key===&#x27;Enter&#x27;){event.preventDefault();select();}});
     input.addEventListener(&#x27;keyup&#x27;,event=&gt;{if([&#x27;ArrowLeft&#x27;,&#x27;ArrowRight&#x27;,&#x27;ArrowUp&#x27;,&#x27;ArrowDown&#x27;,&#x27;Home&#x27;,&#x27;End&#x27;,&#x27;PageUp&#x27;,&#x27;PageDown&#x27;].includes(event.key))select();});
     const ticks=el(&#x27;div&#x27;,undefined,&#x27;hi-scale-labels&#x27;);ticks.setAttribute(&#x27;aria-hidden&#x27;,&#x27;true&#x27;);
     q.options.forEach((answer,index)=&gt;{const tick=el(&#x27;span&#x27;);tick.append(el(&#x27;strong&#x27;,String(index+1)),el(&#x27;span&#x27;,answer.text,&#x27;hi-scale-word&#x27;));ticks.append(tick);});
@@ -2344,7 +2313,7 @@ const HelpingInstinctActivity = (function(){
     const field=el(&#x27;div&#x27;,undefined,&#x27;hi-idea-field&#x27;);
     const label=el(&#x27;label&#x27;,&#x27;What is one approach or first step you would try? (optional)&#x27;,&#x27;hi-idea-label&#x27;);label.htmlFor=&#x27;hi-wicked-idea&#x27;;
     const help=el(&#x27;p&#x27;,&#x27;You might describe who you would listen to, a small change you would try, and how you would find out whether it helped.&#x27;,&#x27;hi-small hi-muted&#x27;);help.id=&#x27;hi-idea-help&#x27;;
-    const input=el(&#x27;textarea&#x27;,undefined,&#x27;hi-idea&#x27;);input.id=&#x27;hi-wicked-idea&#x27;;input.name=&#x27;wickedIdea&#x27;;input.rows=5;input.maxLength=1200;input.value=state.wickedIdea;input.placeholder=&#x27;My starting idea would be…&#x27;;input.setAttribute(&#x27;aria-describedby&#x27;,help.id);
+    const input=answerField(&#x27;textarea&#x27;,&#x27;wicked-idea&#x27;,&#x27;hi-idea&#x27;);input.id=&#x27;hi-wicked-idea&#x27;;input.rows=5;input.maxLength=1200;input.value=state.wickedIdea;input.placeholder=&#x27;My starting idea would be…&#x27;;input.setAttribute(&#x27;aria-describedby&#x27;,help.id);
     const count=el(&#x27;p&#x27;,state.wickedIdea.length+&#x27; / 1200 characters&#x27;,&#x27;hi-small hi-muted&#x27;);
     input.addEventListener(&#x27;input&#x27;,()=&gt;{state.wickedIdea=input.value.slice(0,1200);count.textContent=state.wickedIdea.length+&#x27; / 1200 characters&#x27;;persist();});
     field.append(label,help,input,count);return field;
@@ -2354,7 +2323,7 @@ const HelpingInstinctActivity = (function(){
     const id=&#x27;hi-note-&#x27;+q.id;
     const label=el(&#x27;label&#x27;,q.noteLabel||&#x27;Your response (optional)&#x27;,&#x27;hi-idea-label&#x27;);label.htmlFor=id;
     const help=el(&#x27;p&#x27;,q.noteHint||&#x27;A few sentences are enough.&#x27;,&#x27;hi-small hi-muted&#x27;);help.id=id+&#x27;-help&#x27;;
-    const input=el(&#x27;textarea&#x27;,undefined,&#x27;hi-idea&#x27;);input.id=id;input.name=q.id;input.rows=4;input.maxLength=600;input.value=state.reflectionNotes[q.id]||&#x27;&#x27;;input.placeholder=&#x27;My thoughts…&#x27;;input.setAttribute(&#x27;aria-describedby&#x27;,&#x27;hi-scene &#x27;+help.id);
+    const input=answerField(&#x27;textarea&#x27;,q.id+&#x27;-note&#x27;,&#x27;hi-idea&#x27;);input.id=id;input.rows=4;input.maxLength=600;input.value=state.reflectionNotes[q.id]||&#x27;&#x27;;input.placeholder=&#x27;My thoughts…&#x27;;input.setAttribute(&#x27;aria-describedby&#x27;,&#x27;hi-scene &#x27;+help.id);
     const count=el(&#x27;p&#x27;,input.value.length+&#x27; / 600 characters&#x27;,&#x27;hi-small hi-muted&#x27;);
     input.addEventListener(&#x27;input&#x27;,()=&gt;{state.reflectionNotes[q.id]=input.value.slice(0,600);if(q.kind===&#x27;written&#x27;&amp;&amp;input.value.trim())state.answers[state.index]=0;count.textContent=state.reflectionNotes[q.id].length+&#x27; / 600 characters&#x27;;persist();});
     field.append(label,help,input,count);return field;
@@ -2474,42 +2443,15 @@ const HelpingInstinctActivity = (function(){
 })();
 &lt;/script&gt;
 
+&lt;script src=&quot;https://unpkg.com/@floating-ui/core@1.7.3/dist/floating-ui.core.umd.min.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;https://unpkg.com/@floating-ui/dom@1.7.4/dist/floating-ui.dom.umd.min.js&quot;&gt;&lt;/script&gt;
 &lt;script&gt;
 (() =&gt; {
-  let positioningReady = window.FloatingUIDOM
-    ? Promise.resolve(window.FloatingUIDOM)
-    : null;
-  const loadScript = (src) =&gt; new Promise((resolve, reject) =&gt; {
-    const script = document.createElement(&quot;script&quot;);
-    script.src = src;
-    script.onload = resolve;
-    script.onerror = () =&gt; {
-      script.remove();
-      reject(new Error(&quot;Could not load tooltip positioning&quot;));
-    };
-    document.head.appendChild(script);
-  });
-  const loadPositioning = async () =&gt; {
-    const domUrl = &quot;https://unpkg.com/@floating-ui/dom@1.7.4/dist/floating-ui.dom.umd.min.js&quot;;
-    const preload = document.createElement(&quot;link&quot;);
-    preload.rel = &quot;preload&quot;;
-    preload.as = &quot;script&quot;;
-    preload.href = domUrl;
-    document.head.appendChild(preload);
-    try {
-      if (window.FloatingUICore == null) {
-        await loadScript(&quot;https://unpkg.com/@floating-ui/core@1.7.3/dist/floating-ui.core.umd.min.js&quot;);
-      }
-      await loadScript(domUrl);
-      return window.FloatingUIDOM;
-    } finally {
-      preload.remove();
-    }
-  };
-  const getPositioning = () =&gt; positioningReady ??= loadPositioning().catch((error) =&gt; {
-    positioningReady = null;
-    throw error;
-  });
+  if (window.FloatingUIDOM == null) {
+    return;
+  }
+  const { autoUpdate, computePosition, flip, offset, shift, size } =
+    window.FloatingUIDOM;
   const tooltipPlacements = new Set([&quot;top&quot;, &quot;right&quot;, &quot;bottom&quot;, &quot;left&quot;]);
   const tooltipId = `codex-visualization-tooltip-${
     window.crypto?.randomUUID?.() ?? Date.now().toString(36)
@@ -2593,7 +2535,7 @@ const HelpingInstinctActivity = (function(){
       skipDelayUntil = Date.now() + skipDelay;
     }
   };
-  const updatePosition = (trigger, floating, { computePosition, flip, offset, shift, size }) =&gt; {
+  const updatePosition = (trigger, floating) =&gt; {
     const request = ++positionRequest;
     void computePosition(trigger, floating, {
       middleware: [
@@ -2648,14 +2590,8 @@ const HelpingInstinctActivity = (function(){
     document.body.appendChild(floating);
     activeTrigger = trigger;
     setDescribedBy(trigger, true);
-    const request = positionRequest;
-    void getPositioning().then((positioning) =&gt; {
-      if (request !== positionRequest || !trigger.isConnected) return;
-      autoUpdateCleanup = positioning.autoUpdate(trigger, floating, () =&gt; {
-        updatePosition(trigger, floating, positioning);
-      });
-    }).catch(() =&gt; {
-      if (request === positionRequest) closeTooltip(false);
+    autoUpdateCleanup = autoUpdate(trigger, floating, () =&gt; {
+      updatePosition(trigger, floating);
     });
   };
   const requestOpen = (trigger, immediate = false) =&gt; {
